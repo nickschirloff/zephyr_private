@@ -3,6 +3,8 @@ from pathlib import Path
 from yt_download import OutputFormat
 from dl_options import DLOptions, default_options
 from yt_download import VideoDL
+from zephyr_widgets import FormWidget, ConsoleView
+
 options = default_options
 class FilePathInput(QLineEdit):
 
@@ -60,39 +62,35 @@ class Window(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Zephyr")
-        self.resize(650,550)
+        self.resize(650,800)
 
         layout = QVBoxLayout()
 
-        dl_widget = DownloadWidget()
-        layout.addWidget(dl_widget)
+        form = FormWidget()
+        layout.addWidget(form)
 
+        download_btn = QPushButton("Download")
+        console_view = ConsoleView()
+        console_view.start_log("console")
+        download_btn.clicked.connect(console_view.start)
 
-        input = FilePathInput()
-        layout.addWidget(input)
+        layout.addWidget(download_btn)
+        layout.addWidget(console_view)
 
-        button = QPushButton("Test")
-        button.clicked.connect(input.isValidFilePath)
-        layout.addWidget(button)
-
-        button2 = QPushButton("Test2")
-        button2.clicked.connect(self.download_vid)
-        layout.addWidget(button2)
 
         combo = QComboBox()
         for member in OutputFormat:
             combo.addItem(member.name)
-        layout.addWidget(combo)
+        #layout.addWidget(combo)
 
         self.check = QCheckBox(text="test")
         self.check.stateChanged.connect(self.onStateChanged)
-        layout.addWidget(self.check)
+        #layout.addWidget(self.check)
+
+
 
         widget = QWidget()
         widget.setLayout(layout)
-        
-
-
         self.setCentralWidget(widget)
         self.show()
 
@@ -111,4 +109,49 @@ class Window(QMainWindow):
 
         print(options)
 
+
+class InputsWidget(QWidget):
+
+    def __init__(self):
+        super().__init__()
+        self.is_valid_url = False
+        self.is_valid_path = False
+
+        layout = QVBoxLayout()
+
+        url_edit = QLineEdit()
+        url_edit_label = QLabel("Video Link")
+        layout.addWidget(url_edit_label)
+        layout.addWidget(url_edit)
+
+        output_folder_edit = QLineEdit()
+        output_folder_label = QLabel("Output Folder")
+        layout.addWidget(output_folder_label)
+        layout.addWidget(output_folder_edit)
+
+        self.setLayout(layout)
+
+    def on_submit(self):
+        self.is_valid_output_folder("")
+
+    def is_valid_output_folder(self, path):
+        try:
+            path2 = Path(path)
+
+            if path2.exists():
+                self.is_valid_path = True
+            else:
+                self.is_valid_path = False
+                return "Invalid path"
+        except:
+            self.is_valid_path = False
+
+class OutputFolderInput(QLineEdit):
+
+    def __init__(self):
+        super().__init__()
+
+        self.error_message = ""
+        self.error_message_label = QLabel(self.error_message)
+        
 
