@@ -1,8 +1,12 @@
 from PyQt6.QtWidgets import *
 from PyQt6 import QtCore
 from PyQt6.QtGui import QRegularExpressionValidator
-from PyQt6.QtCore import QRegularExpression
+from PyQt6.QtCore import QRegularExpression, QObject, pyqtSignal, QThread
 import os
+import yt_dlp
+import threading
+
+from download_worker import DownloadWorker
 
 class UrlInputWidget(QLineEdit):
 
@@ -78,26 +82,12 @@ class ConsoleView(QPlainTextEdit):
     def __init__(self):
         super().__init__()
         self.setReadOnly(True)
-        self._process = QtCore.QProcess()
-        self._process.readyReadStandardOutput.connect(self.handle_stdout)
-        self._process.readyReadStandardError.connect(self.handle_stderr)
+        self.worker = DownloadWorker()
+        self.worker.progress.connect(self.update_progress)
+        self.url = "https://www.youtube.com/watch?v=lWDZeA_rfkg"
 
-    def start(self, url):
-        url = "https://www.youtube.com/watch?v=5FV8sHNUTAI"
-        self._process.start("yt-dlp", [url])
+    def start_download(self):
+        threading.Thread(target=self.worker.download, args=(self.url,), daemon=True).start()
 
-    def start_log(self, program, arguments=None):
-        if arguments is None:
-            arguments = []
-        self._process.start(program, arguments)
-
-    def add_log(self, message):
-        self.appendPlainText(message.rstrip())
-
-    def handle_stdout(self):
-        message = self._process.readAllStandardOutput().data().decode()
-        self.add_log(message)
-
-    def handle_stderr(self):
-        message = self._process.readAllStandardError().data().decode()
-        self.add_log(message)
+    def update_progress(self, pct, filename):
+        self.appendPlainText(f"Downloading: {filename}, ({pct:.1f}%)")

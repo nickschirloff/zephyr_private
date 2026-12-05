@@ -1,62 +1,10 @@
 from PyQt6.QtWidgets import *
-from pathlib import Path
 from yt_download import OutputFormat
 from dl_options import DLOptions, default_options
 from yt_download import VideoDL
 from zephyr_widgets import FormWidget, ConsoleView
 
 options = default_options
-class FilePathInput(QLineEdit):
-
-    def __init__(self):
-        super().__init__()
-
-    def isValidFilePath(self):
-        try:
-            path = Path(self.text())
-        except:
-            return False
-        
-        if path.exists():
-            return True
-        else:
-            return False
-
-
-class OutputFileDirectory(FilePathInput):
-
-    def __init__(self):
-        super().__init__()
-        self.default_path = "./output/"
-
-class DownloadWidget(QWidget):
-
-    has_link_error = False
-    has_output_folder_error = False
-
-    def __init__(self):
-        super().__init__()
-
-        #has_error
-
-        layout = QVBoxLayout()
-
-        link_input = QLineEdit()
-        link_error_label = QLabel("Error with Link")
-        link_error_label.setStyleSheet("color: red")
-        layout.addWidget(link_input)
-        layout.addWidget(link_error_label)
-
-        output_folder_input = FilePathInput()
-        output_folder_error_label = QLabel("Error with output directory")
-        output_folder_error_label.setStyleSheet("color: red")
-        layout.addWidget(output_folder_input)
-        layout.addWidget(output_folder_error_label)
-
-        self.setLayout(layout)
-
-
-
 class Window(QMainWindow):
 
     def __init__(self):
@@ -71,8 +19,8 @@ class Window(QMainWindow):
 
         download_btn = QPushButton("Download")
         console_view = ConsoleView()
-        console_view.start_log("console")
-        download_btn.clicked.connect(console_view.start)
+        # console_view.start_log("console")
+        download_btn.clicked.connect(console_view.start_download)
 
         layout.addWidget(download_btn)
         layout.addWidget(console_view)
@@ -109,49 +57,4 @@ class Window(QMainWindow):
 
         print(options)
 
-
-class InputsWidget(QWidget):
-
-    def __init__(self):
-        super().__init__()
-        self.is_valid_url = False
-        self.is_valid_path = False
-
-        layout = QVBoxLayout()
-
-        url_edit = QLineEdit()
-        url_edit_label = QLabel("Video Link")
-        layout.addWidget(url_edit_label)
-        layout.addWidget(url_edit)
-
-        output_folder_edit = QLineEdit()
-        output_folder_label = QLabel("Output Folder")
-        layout.addWidget(output_folder_label)
-        layout.addWidget(output_folder_edit)
-
-        self.setLayout(layout)
-
-    def on_submit(self):
-        self.is_valid_output_folder("")
-
-    def is_valid_output_folder(self, path):
-        try:
-            path2 = Path(path)
-
-            if path2.exists():
-                self.is_valid_path = True
-            else:
-                self.is_valid_path = False
-                return "Invalid path"
-        except:
-            self.is_valid_path = False
-
-class OutputFolderInput(QLineEdit):
-
-    def __init__(self):
-        super().__init__()
-
-        self.error_message = ""
-        self.error_message_label = QLabel(self.error_message)
-        
 
