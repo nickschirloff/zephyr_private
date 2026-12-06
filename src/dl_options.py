@@ -21,3 +21,20 @@ default_options: DLOptions = {
     "embed_thumbnail": True,
     "extract_audio": True
 }
+
+class DownloadOptions(TypedDict):
+    format: str
+    output_format: OutputFormat
+    outtmpl: str # Output filename template
+    noplaylist: bool
+    embed_thumbnail: bool
+    extract_audio: bool
+
+default_ytdl_opts: DownloadOptions = {
+    "format": "bestvideo+bestaudio/best",
+    "audio_format": "mp3",
+    "outtmpl": "%(title)s.%(ext)s",
+    "noplaylist": False,
+    "embed_thumbnail": True,
+    "extract_audio": True
+}

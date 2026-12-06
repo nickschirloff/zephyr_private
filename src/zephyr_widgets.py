@@ -5,6 +5,10 @@ from PyQt6.QtCore import QRegularExpression, QObject, pyqtSignal, QThread
 import os
 import yt_dlp
 import threading
+from yt_download import OutputFormat
+
+from dl_options import DownloadOptions
+
 
 from download_worker import DownloadWorker
 
@@ -91,3 +95,56 @@ class ConsoleView(QPlainTextEdit):
 
     def update_progress(self, pct, filename):
         self.appendPlainText(f"Downloading: {filename}, ({pct:.1f}%)")
+
+
+class DownloadOptionsWidget(QWidget):
+
+    def __init__(self, options: DownloadOptions):
+        super().__init__()
+        self.options = options
+
+        layout = QGridLayout()
+        # x, y, xspan, yspan
+        layout.addWidget(_OutputTypeSelect(self.update_options), 1, 1, 2, 1)
+        layout.addWidget(_PlaylistCheckbox(self.toggle_option), 2, 1, 2, 1)
+
+        self.setLayout(layout)
+
+    def update_options(self, key: DownloadOptions, value: str):
+        self.options[key] = value
+        print(self.options)
+
+    def toggle_option(self, key):
+        val = self.options[key]
+        self.update_options(key, not val)
+
+class _OutputTypeSelect(QComboBox):
+
+    def __init__(self, update_opts):
+        super().__init__()
+        self.update_opts = update_opts
+        self.currentIndex = 0
+        for member in OutputFormat:
+            self.addItem(member.name)
+        self.currentIndexChanged.connect(self.activated)
+
+    def activated(self, idx):
+        self.currentIndex = idx
+        self.update_opts("audio_format", OutputFormat[self.get_active_format()].value)
+
+    def get_active_format(self):
+        return self.itemText(self.currentIndex)
+
+class _PlaylistCheckbox(QCheckBox):
+
+    def __init__(self, toggle_option):
+        super().__init__(text="Is Playlist")
+        self.toggle_option = toggle_option
+
+    def on_state_change(self):
+        self.toggle_option("noplaylist")
+
+    
+    
+
+    
